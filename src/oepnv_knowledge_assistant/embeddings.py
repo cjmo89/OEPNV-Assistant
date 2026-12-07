@@ -6,13 +6,12 @@ from openai import OpenAI
 
 def embed_texts(client: OpenAI, model: str, texts: list[str]) -> np.ndarray:
     response = client.embeddings.create(model=model, input=texts)
-    m = np.array([data.embedding for data in response.data])
-    return np.squeeze(m)
+    return np.array([data.embedding for data in response.data])
 
 
 def cosine_similarity(query: np.ndarray, documents: np.ndarray) -> np.ndarray:
     numerator = query.dot(documents.T)
-    l2_query = math.sqrt(sum(v**2 for v in query))
+    l2_query = np.linalg.norm(query)
     l2_docs = np.linalg.norm(documents, axis=1)
     denominator = l2_query * l2_docs
     return np.divide(
@@ -31,7 +30,9 @@ def search(
     model: str,
     top_k: int = 3,
 ) -> list[tuple[str, float]]:
-    query_embeddings = embed_texts(client, model, [query])
+    query_embeddings = embed_texts(client, model, [query])[0]
     similarity_scores = cosine_similarity(query_embeddings, document_embeddings)
-    top_match_indices = np.argsort(similarity_scores)[:top_k]
-    return [(documents[i], similarity_scores[i]) for i in top_match_indices]
+    top_match_indices = np.argsort(-similarity_scores)[
+        :top_k
+    ]  # sort in descending order
+    return [(documents[i], float(similarity_scores[i])) for i in top_match_indices]
