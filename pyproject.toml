@@ -5,7 +5,11 @@ description = "Add your description here"
 readme = "README.md"
 authors = [{ name = "Carlos Manrique", email = "cjmortega@gmail.com" }]
 requires-python = ">=3.14"
-dependencies = ["openai>=3.65.0", "python-dotenv>=1.2.4"]
+dependencies = [
+    "numpy>=2.5.5",
+    "openai>=3.65.0",
+    "python-dotenv>=1.2.4",
+]
 
 [project.scripts]
 oepnv-knowledge-assistant = "oepnv_knowledge_assistant.main:main"
