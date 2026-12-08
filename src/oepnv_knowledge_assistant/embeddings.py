@@ -1,7 +1,7 @@
-import math
-
 import numpy as np
 from openai import OpenAI
+
+from oepnv_knowledge_assistant.ingestion import Chunk
 
 
 def embed_texts(client: OpenAI, model: str, texts: list[str]) -> np.ndarray:
@@ -24,15 +24,15 @@ def cosine_similarity(query: np.ndarray, documents: np.ndarray) -> np.ndarray:
 
 def search(
     query: str,
-    documents: list[str],
+    chunks: list[Chunk],
     document_embeddings: np.ndarray,
     client: OpenAI,
     model: str,
     top_k: int = 3,
-) -> list[tuple[str, float]]:
+) -> list[tuple[Chunk, float]]:
     query_embeddings = embed_texts(client, model, [query])[0]
     similarity_scores = cosine_similarity(query_embeddings, document_embeddings)
     top_match_indices = np.argsort(-similarity_scores)[
         :top_k
     ]  # sort in descending order
-    return [(documents[i], float(similarity_scores[i])) for i in top_match_indices]
+    return [(chunks[i], float(similarity_scores[i])) for i in top_match_indices]
