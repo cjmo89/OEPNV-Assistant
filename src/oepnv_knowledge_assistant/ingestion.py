@@ -36,4 +36,6 @@ def chunk_document(
                 min(i + chunk_size, len(text)),
             )
         )
+        if i + chunk_size >= len(text):
+            break
     return chunks
