@@ -46,7 +46,7 @@ def search_chunks(
     top_k: int = 3,
 ) -> list[tuple[Chunk, float]]:
     sql = """
-        SELECT id, text, source, start_index, end_index, embedding,
+        SELECT id, text, source, start_index, end_index,
         1 - (embedding <=> %s) AS similarity
         FROM chunks
         ORDER BY embedding <=> %s
@@ -57,5 +57,5 @@ def search_chunks(
         rows = cur.fetchall()
     return [
         (Chunk(id, text, source, start_index, end_index), float(similarity))
-        for id, text, source, start_index, end_index, _, similarity in rows
+        for id, text, source, start_index, end_index, similarity in rows
     ]
