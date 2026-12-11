@@ -5,14 +5,12 @@ from oepnv_knowledge_assistant.ingestion import Chunk
 
 def build_context(chunks: list[tuple[Chunk, float]]) -> str:
     result = ""
-    quote_id = 1
-    for chunk, _ in chunks:
+    for quote_id, (chunk, _) in enumerate(chunks):
         result += f"[{quote_id}]\n"
         result += f"Source: {chunk.source}\n"
         result += f"Chunk ID: {chunk.id}\n\n"
         result += chunk.text + "\n"
         result += "---\n"
-        quote_id += 1
     return result
 
 
@@ -37,9 +35,8 @@ def generate_answer(
         instructions=instructions,
         input=prompt,
     )
-    raw_chunks = [chunk for chunk, _ in chunks]
     sources_footer = "\n".join(
-        f"[{i + 1}] {chunk.source} - Chunk {chunk.id}"
-        for i, chunk in enumerate(raw_chunks)
+        f"[{i}] {chunk.source} - Chunk {chunk.id}"
+        for i, (chunk, _) in enumerate(chunks, start=1)
     )
     return f"{response.output_text}\n\nSources:\n{sources_footer}"
