@@ -7,6 +7,8 @@ from dotenv import load_dotenv
 from openai import OpenAI
 from pgvector.psycopg import register_vector
 
+from oepnv_knowledge_assistant.rag import generate_answer
+
 from . import database, embeddings, ingestion
 
 
@@ -15,6 +17,7 @@ def main() -> None:
     load_dotenv()
     client = OpenAI()
     embedding_model = os.environ["EMBEDDING_MODEL"]
+    model = os.environ["OPENAI_MODEL"]
     file_name = "data/gtfs_schedule_reference.md"
     with psycopg.connect(
         os.environ["DATABASE_URL"],
@@ -34,13 +37,12 @@ def main() -> None:
                     query_embedding = embeddings.embed_texts(
                         client, embedding_model, [question]
                     )[0]
-                    answer_chunks = database.search_chunks(
+                    context_chunks = database.search_chunks(
                         conn,
                         query_embedding,
                     )
-                    for rank, (chunk, score) in enumerate(answer_chunks, start=1):
-                        print(f"\n--- Result {rank} | Similarity: {score:.4f} ---\n")
-                        print(chunk.text)
+                    answer = generate_answer(client, model, question, context_chunks)
+                    print(answer)
             except EOFError, KeyboardInterrupt:
                 print()
 
