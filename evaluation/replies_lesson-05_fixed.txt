@@ -1,0 +1,100 @@
+Enter your query: How are stop coordinates represented in GTFS?
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights: 100%|█████████████████████████████████████████████████████████████████████████████████████████| 105/105 [00:00<00:00, 22493.59it/s]
+Dense retrieval returned:  [22, 41, 21]
+Hybrid retrieval returned:  []
+In GTFS, stop coordinates are represented using the `stop_lat` (latitude) and `stop_lon` (longitude) fields. These coordinates are **conditionally required** based on the `location_type` of the stop:
+
+- **Required** for stops (`location_type=0`), stations (`location_type=1`), and entrances/exits (`location_type=2`) [1].
+- **Optional** for generic nodes (`location_type=3`) and boarding areas (`location_type=4`) [1].
+
+For stops (`location_type=0`) and boarding areas (`location_type=4`), the coordinates must refer to the **bus pole** (if present) or the **boarding location** on the sidewalk/platform, **not** on the roadway or track where the vehicle stops [1].
+
+These fields ensure precise geographic representation of where passengers board or alight.
+
+Sources:
+[1] data/gtfs_schedule_reference.md - Chunk 22
+[2] data/gtfs_schedule_reference.md - Chunk 21
+[3] data/gtfs_schedule_reference.md - Chunk 41
+Enter your query: What is the difference between routes.txt and trips.txt?
+Loading weights: 100%|██████████████████████████████████████████████████████████████████████████████████████████| 105/105 [00:00<00:00, 7866.29it/s]
+Dense retrieval returned:  [28, 41, 27]
+Hybrid retrieval returned:  []
+The `routes.txt` and `trips.txt` files in GTFS serve distinct purposes:
+
+1. **`routes.txt`** defines **general route attributes** (e.g., route name, type, and description). It includes fields like:
+   - `route_id` (unique identifier for the route)
+   - `route_type` (e.g., subway, bus, rail) [see chunk 3 for details]
+   - `route_short_name` and `route_long_name` [chunk 3]
+   - `route_desc` (optional description) [chunk 3]
+
+2. **`trips.txt`** defines **specific trips** (e.g., individual train or bus runs) that operate on a route. It includes fields like:
+   - `trip_id` (unique identifier for the trip)
+   - `route_id` (links to the corresponding route in `routes.txt`)
+   - `service_id` (links to the service calendar)
+   - `direction_id` (indicates direction of travel)
+   - `block_id` (optional, for grouping trips into blocks)
+
+**Key difference**:
+- `routes.txt` describes **static route characteristics** (e.g., "Line 4 subway").
+- `trips.txt` describes **dynamic trip instances** (e.g., "Trip 12345 operating on Line 4 on a specific date").
+
+For example, a single route (e.g., a bus route) might have multiple trips in `trips.txt` for different days or times [see chunk 1 for related stop sequence rules].
+
+Sources:
+[1] data/gtfs_schedule_reference.md - Chunk 41
+[2] data/gtfs_schedule_reference.md - Chunk 28
+[3] data/gtfs_schedule_reference.md - Chunk 27
+Enter your query: Can a GTFS trip visit the same stop more than once?
+Loading weights: 100%|██████████████████████████████████████████████████████████████████████████████████████████| 105/105 [00:00<00:00, 8274.34it/s]
+Dense retrieval returned:  [41, 45, 34]
+Hybrid retrieval returned:  []
+In GTFS, a trip can visit the same stop more than once **if the route includes multiple stops at the same location**. This is allowed when the trip's path involves looping or revisiting stops, such as in certain on-demand services or routes with complex alignments.
+
+Key points from the context:
+- The `stop_sequence` field requires increasing values for stops in a trip [2], meaning each stop must have a higher sequence number than the previous. However, this does not prohibit revisiting the same stop if the trip's route explicitly includes it multiple times.
+- The `shape_dist_traveled` field is recommended for routes with looping or inlining, implying that trips can have repeated stops along a shape [1].
+- For on-demand services, travel within the same location group or GeoJSON location requires separate `stop_times.txt` entries with the same `location_group_id` or `location_id` [2].
+
+Thus, while the same stop_id cannot be reused in a single trip's `stop_times.txt` without violating sequence rules, the GTFS framework allows trips to visit the same physical stop multiple times through structured entries. However, the context does not explicitly confirm this scenario, so the answer is inferred from the flexibility described in the specifications.
+
+Sources:
+[1] data/gtfs_schedule_reference.md - Chunk 45
+[2] data/gtfs_schedule_reference.md - Chunk 41
+[3] data/gtfs_schedule_reference.md - Chunk 34
+Enter your query: What is the best recipe for chocolate cake?
+Loading weights: 100%|██████████████████████████████████████████████████████████████████████████████████████████| 105/105 [00:00<00:00, 7272.04it/s]
+Dense retrieval returned:  [28, 27, 95]
+Hybrid retrieval returned:  []
+The provided context contains technical details about GTFS (General Transit Feed Specification) parameters related to public transport scheduling and route definitions [1][2][3]. None of the chunks mention chocolate cake recipes, ingredients, cooking methods, or culinary topics. The information is entirely unrelated to baking or food preparation. For chocolate cake recipes, you would need to consult culinary resources rather than transit data specifications.
+
+Sources:
+[1] data/gtfs_schedule_reference.md - Chunk 95
+[2] data/gtfs_schedule_reference.md - Chunk 27
+[3] data/gtfs_schedule_reference.md - Chunk 28
+Enter your query: Does GTFS require all buses to have Wi-Fi?
+Loading weights: 100%|██████████████████████████████████████████████████████████████████████████████████████████| 105/105 [00:00<00:00, 6018.31it/s]
+Dense retrieval returned:  [107, 31, 22]
+Hybrid retrieval returned:  []
+The provided context does not mention any requirements related to Wi-Fi on buses. GTFS specifications covered in the referenced chunks focus on data file formats, licensing, stop location definitions, and fare media support (e.g., cEMV), but none address mandatory features like Wi-Fi on vehicles. Therefore, the context is insufficient to answer this question.
+
+Sources:
+[1] data/gtfs_schedule_reference.md - Chunk 107
+[2] data/gtfs_schedule_reference.md - Chunk 22
+[3] data/gtfs_schedule_reference.md - Chunk 31
+Enter your query: Wie werden Haltestellenkoordinaten in GTFS dargestellt?
+Loading weights: 100%|██████████████████████████████████████████████████████████████████████████████████████████| 105/105 [00:00<00:00, 6667.91it/s]
+Dense retrieval returned:  [22, 21, 0]
+Hybrid retrieval returned:  []
+In GTFS werden Haltestellenkoordinaten im `stops.txt`-Dateien als `stop_lat` (Breite) und `stop_lon` (Länge) dargestellt. Diese Felder sind **bedingt erforderlich** und müssen folgende Regeln erfüllen:
+
+1. **Für Haltestellen (`location_type=0`)** und **Boarding-Areas (`location_type=4`)** müssen die Koordinaten auf den **Bus-Stand** (falls vorhanden) oder den **Boarding-Ort** (auf dem Gehweg oder Plattform, aber nicht auf der Straße oder Schiene) verweisen [21].
+2. **Erforderlich** für Standorte mit `location_type=0` (Haltestelle), `location_type=1` (Station) oder `location_type=2` (Eingang/Ausgang) [22].
+3. **Optional** für generische Knoten (`location_type=3`) oder Boarding-Areas (`location_type=4`) [22].
+
+Die Koordinaten sind somit entscheidend für die präzise Darstellung der Haltestellenpositionen im Netz.
+
+Sources:
+[1] data/gtfs_schedule_reference.md - Chunk 0
+[2] data/gtfs_schedule_reference.md - Chunk 22
+[3] data/gtfs_schedule_reference.md - Chunk 21

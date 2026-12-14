@@ -66,6 +66,8 @@ def dense_retrieval(
 ) -> list[tuple[Chunk, float]]:
     query_embedding = embeddings.embed_texts(client, embedding_model, [question])[0]
     context_chunks = database.search_chunks(conn, query_embedding, top_k)
+    chunk_ids = [chunk.id for chunk, _ in context_chunks]
+    print("Dense retrieval returned: ", chunk_ids)
     return context_chunks
 
 
@@ -78,6 +80,8 @@ def hybrid_retrieval(
 ) -> list[tuple[Chunk, float]]:
     dense_context_chunks = dense_retrieval(client, embedding_model, question, conn)
     lexical_context_chunks = database.search_chunks_lexical(conn, question)
+    chunk_ids = [chunk.id for chunk, _ in lexical_context_chunks]
+    print("Hybrid retrieval returned: ", chunk_ids)
     ranked_context = retrieval.reciprocal_rank_fusion(
         [dense_context_chunks, lexical_context_chunks], top_k=top_k
     )
