@@ -76,7 +76,14 @@ def search_chunks_lexical(
             ts_rank_cd(c.text_search, query) AS rank
         FROM 
             chunks c,
-            plainto_tsquery('english', %s) AS query
+            to_tsquery(
+                'english',
+                replace(
+                    plainto_tsquery('english', %s)::text,
+                    ' & ',
+                    ' | '
+                )
+            ) AS query
         WHERE 
             c.text_search @@ query
         ORDER BY 

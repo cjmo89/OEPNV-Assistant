@@ -35,6 +35,7 @@ def main() -> None:
             )
             database.store_chunks(conn, chunks, document_embeddings)
         else:
+            reranker = CrossEncoder("cross-encoder/ms-marco-MiniLM-L6-v2")
             try:
                 while question := input("Enter your query: ").strip():
                     if args.retrieval == "dense":
@@ -46,7 +47,6 @@ def main() -> None:
                             client, embedding_model, question, conn
                         )
                     else:
-                        reranker = CrossEncoder("cross-encoder/ms-marco-MiniLM-L6-v2")
                         context = reranked_retrieval(
                             client, embedding_model, reranker, question, conn
                         )
@@ -76,15 +76,19 @@ def hybrid_retrieval(
     embedding_model: str,
     question: str,
     conn: psycopg.Connection,
-    top_k: int = 10,
+    top_k: int = 3,
 ) -> list[tuple[Chunk, float]]:
-    dense_context_chunks = dense_retrieval(client, embedding_model, question, conn)
+    dense_context_chunks = dense_retrieval(
+        client, embedding_model, question, conn, top_k=10
+    )
     lexical_context_chunks = database.search_chunks_lexical(conn, question)
     chunk_ids = [chunk.id for chunk, _ in lexical_context_chunks]
-    print("Hybrid retrieval returned: ", chunk_ids)
+    print("Lexical retrieval returned: ", chunk_ids)
     ranked_context = retrieval.reciprocal_rank_fusion(
         [dense_context_chunks, lexical_context_chunks], top_k=top_k
     )
+    chunk_ids = [chunk.id for chunk, _ in ranked_context]
+    print("RRF returned: ", chunk_ids)
     return ranked_context
 
 
@@ -97,6 +101,8 @@ def reranked_retrieval(
 ) -> list[tuple[Chunk, float]]:
     top_10_chunks = hybrid_retrieval(client, embedding_model, question, conn, 10)
     cross_encoded_context = rerank_chunks(crossencoder_model, question, top_10_chunks)
+    chunk_ids = [chunk.id for chunk, _ in cross_encoded_context]
+    print("Reranked chunks: ", chunk_ids)
     return cross_encoded_context
 
 
