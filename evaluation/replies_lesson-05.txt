@@ -1,0 +1,68 @@
+Enter your query: How are stop coordinates represented in GTFS?
+In GTFS, stop coordinates are represented using the `stop_lat` (latitude) and `stop_lon` (longitude) fields. For **stops** (`location_type=0`) and **boarding areas** (`location_type=4`), the coordinates must correspond to the **bus pole** (if it exists) or the actual boarding location (e.g., sidewalk or platform), **not** the roadway or track where the vehicle stops [1].
+
+These fields are **conditionally required**:
+- **Required** for stops (`location_type=0`), stations (`location_type=1`), and entrances/exits (`location_type=2`).
+- **Optional** for generic nodes (`location_type=3`) or boarding areas (`location_type=4`) [2].
+
+This ensures accurate spatial representation of where passengers interact with the transit system.
+
+Sources:
+[1] data/gtfs_schedule_reference.md - Chunk 45
+[2] data/gtfs_schedule_reference.md - Chunk 22
+[3] data/gtfs_schedule_reference.md - Chunk 21
+Enter your query: What is the difference between routes.txt and trips.txt?
+The **`routes.txt`** and **`trips.txt`** files in GTFS serve distinct purposes:
+
+1. **`routes.txt`** defines **routes** (e.g., bus lines, train paths) and their attributes. It includes fields like `route_id` (unique identifier for a route), `route_short_name`, `route_type` (e.g., bus, train), and links to network definitions via `network_id` [31]. It also specifies whether EMV card support applies to all trips under the route via the `cemv_support` field [31].
+
+2. **`trips.txt`** defines **individual trips** (e.g., specific bus runs or train departures) and their schedules. It is a **required** file with fields like `trip_id` (unique identifier for a trip), `route_id` (links to the route in `routes.txt`), `service_id` (defines the service calendar), and `trip_headsign` (destination text for riders) [32]. Trips may have unique attributes (e.g., different headsigns) and are tied to specific service dates.
+
+In summary:
+- **`routes.txt`** describes **static routes** (paths) and their general properties.
+- **`trips.txt`** describes **dynamic trips** (individual service instances) and their scheduling details.
+
+The `route_id` in `trips.txt` references the `route_id` in `routes.txt` to associate trips with their corresponding routes [32].
+
+Sources:
+[1] data/gtfs_schedule_reference.md - Chunk 12
+[2] data/gtfs_schedule_reference.md - Chunk 32
+[3] data/gtfs_schedule_reference.md - Chunk 31
+Enter your query: Can a GTFS trip visit the same stop more than once?
+The provided context does not explicitly address whether a GTFS trip can visit the same stop more than once. While GTFS allows for complex routing (e.g., loops or inlined paths) via fields like `shape_dist_traveled` [1], the specific rules about revisiting stops within a single trip are not detailed in the supplied chunks. The `stop_times.txt` file typically defines a sequence of stops for a trip, and revisiting a stop would require careful handling of `stop_sequence` and `shape_dist_traveled` values. However, the context does not confirm or deny this capability directly.
+
+**Answer:** The supplied context does not provide sufficient information to determine if a GTFS trip can visit the same stop more than once.
+
+Sources:
+[1] data/gtfs_schedule_reference.md - Chunk 79
+[2] data/gtfs_schedule_reference.md - Chunk 45
+[3] data/gtfs_schedule_reference.md - Chunk 42
+Enter your query: What is the best recipe for chocolate cake?
+The provided context consists of technical specifications related to GTFS (General Transit Feed Specification) for public transport data, such as booking rules, fare media support, and trip sequencing. There is no information about recipes or chocolate cake preparation.
+
+**Answer:**
+The context provided does not contain any recipe-related information. For chocolate cake recipes, consult culinary resources or cooking websites.
+
+Sources:
+[1] data/gtfs_schedule_reference.md - Chunk 95
+[2] data/gtfs_schedule_reference.md - Chunk 31
+[3] data/gtfs_schedule_reference.md - Chunk 41
+Enter your query: Does GTFS require all buses to have Wi-Fi?
+The General Transit Feed Specification (GTFS) does not require all buses to have Wi-Fi. GTFS is a data format standard for sharing public transportation schedules and related information, such as routes, stops, and trip details [0]. It focuses on structural and informational requirements for datasets, not on technical specifications for vehicle features like Wi-Fi. The provided context does not mention any Wi-Fi-related mandates for buses or other transit modes [0][1][2].
+
+Wi-Fi availability on buses is typically determined by operational policies or service agreements between transit agencies and stakeholders, not by GTFS requirements.
+
+Sources:
+[1] data/gtfs_schedule_reference.md - Chunk 0
+[2] data/gtfs_schedule_reference.md - Chunk 107
+[3] data/gtfs_schedule_reference.md - Chunk 28
+Enter your query: Wie werden Haltestellenkoordinaten in GTFS dargestellt?
+Die Haltestellenkoordinaten in GTFS werden im Dateien **stops.txt** dargestellt, jedoch finden sich keine spezifischen Details zur Darstellung von Koordinaten in den bereitgestellten Referenzstücken [0][1][2]. Die Kontexte betreffen allgemeine Struktur, Lizenzierung und Übersetzungsregeln, aber nicht die Felder wie `latitude` oder `longitude` in `stops.txt`.
+
+**Antwort:**
+Der Kontext ist unzureichend, um die genaue Darstellung von Haltestellenkoordinaten in GTFS zu beschreiben. In der Praxis werden Koordinaten jedoch typischerweise als Dezimalzahlen im Feld `latitude` und `longitude` der Datei `stops.txt` gespeichert [GTFS-Referenz].
+
+Sources:
+[1] data/gtfs_schedule_reference.md - Chunk 0
+[2] data/gtfs_schedule_reference.md - Chunk 98
+[3] data/gtfs_schedule_reference.md - Chunk 107

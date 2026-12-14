@@ -6,10 +6,13 @@ import psycopg
 from dotenv import load_dotenv
 from openai import OpenAI
 from pgvector.psycopg import register_vector
+from sentence_transformers import CrossEncoder
 
+from oepnv_knowledge_assistant.ingestion import Chunk
 from oepnv_knowledge_assistant.rag import generate_answer
+from oepnv_knowledge_assistant.reranking import rerank_chunks
 
-from . import database, embeddings, ingestion
+from . import database, embeddings, ingestion, retrieval
 
 
 def main() -> None:
@@ -18,6 +21,7 @@ def main() -> None:
     client = OpenAI()
     embedding_model = os.environ["EMBEDDING_MODEL"]
     model = os.environ["OPENAI_MODEL"]
+    reranker = CrossEncoder("cross-encoder/ms-marco-MiniLM-L6-v2")
     file_name = "data/gtfs_schedule_reference.md"
     with psycopg.connect(
         os.environ["DATABASE_URL"],
@@ -34,23 +38,75 @@ def main() -> None:
         else:
             try:
                 while question := input("Enter your query: ").strip():
-                    query_embedding = embeddings.embed_texts(
-                        client, embedding_model, [question]
-                    )[0]
-                    context_chunks = database.search_chunks(
-                        conn,
-                        query_embedding,
-                    )
-                    answer = generate_answer(client, model, question, context_chunks)
+                    if args.retrieval == "dense":
+                        context = dense_retrieval(
+                            client, embedding_model, question, conn
+                        )
+                    elif args.retrieval == "hybrid":
+                        context = hybrid_retrieval(
+                            client, embedding_model, question, conn
+                        )
+                    else:
+                        context = reranked_retrieval(
+                            client, embedding_model, reranker, question, conn
+                        )
+                    answer = generate_answer(client, model, question, context)
                     print(answer)
+
             except EOFError, KeyboardInterrupt:
                 print()
+
+
+def dense_retrieval(
+    client: OpenAI,
+    embedding_model: str,
+    question: str,
+    conn: psycopg.Connection,
+) -> list[tuple[Chunk, float]]:
+    query_embedding = embeddings.embed_texts(client, embedding_model, [question])[0]
+    context_chunks = database.search_chunks(conn, query_embedding, 10)
+    return context_chunks
+
+
+def hybrid_retrieval(
+    client: OpenAI,
+    embedding_model: str,
+    question: str,
+    conn: psycopg.Connection,
+    top_k: int = 10,
+) -> list[tuple[Chunk, float]]:
+    dense_context_chunks = dense_retrieval(client, embedding_model, question, conn)
+    lexical_context_chunks = database.search_chunks_lexical(conn, question)
+    ranked_context = retrieval.reciprocal_rank_fusion(
+        [dense_context_chunks, lexical_context_chunks], top_k
+    )
+    return ranked_context
+
+
+def reranked_retrieval(
+    client: OpenAI,
+    embedding_model: str,
+    crossencoder_model: CrossEncoder,
+    question: str,
+    conn: psycopg.Connection,
+) -> list[tuple[Chunk, float]]:
+    top_10_chunks = hybrid_retrieval(client, embedding_model, question, conn, 10)
+    cross_encoded_context = rerank_chunks(crossencoder_model, question, top_10_chunks)
+    return cross_encoded_context
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Public transport knowledge assistant")
     parser.add_argument(
-        "--ingest", action="store_true", help="Trigger document ingestion"
+        "--ingest",
+        action="store_true",
+        help="Trigger document ingestion",
+    )
+    parser.add_argument(
+        "--retrieval",
+        choices=["dense", "hybrid", "rerank"],
+        default="rerank",
+        help="Choose the retrieval method",
     )
     return parser.parse_args()
 

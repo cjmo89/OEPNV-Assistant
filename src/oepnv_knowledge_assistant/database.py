@@ -59,3 +59,34 @@ def search_chunks(
         (Chunk(id, text, source, start_index, end_index), float(similarity))
         for id, text, source, start_index, end_index, similarity in rows
     ]
+
+
+def search_chunks_lexical(
+    conn: psycopg.Connection,
+    question: str,
+    top_k: int = 10,
+) -> list[tuple[Chunk, float]]:
+    sql = """
+        SELECT 
+            c.id, 
+            c.text, 
+            c.source, 
+            c.start_index, 
+            c.end_index,
+            ts_rank_cd(c.text_search, query) AS rank
+        FROM 
+            chunks c,
+            plainto_tsquery('english', %s) AS query
+        WHERE 
+            c.text_search @@ query
+        ORDER BY 
+            rank DESC
+        LIMIT %s;
+    """
+    with conn.cursor() as cur:
+        cur.execute(sql, (question, top_k))
+        rows = cur.fetchall()
+    return [
+        (Chunk(id, text, source, start_index, end_index), float(score))
+        for id, text, source, start_index, end_index, score in rows
+    ]
