@@ -21,7 +21,6 @@ def main() -> None:
     client = OpenAI()
     embedding_model = os.environ["EMBEDDING_MODEL"]
     model = os.environ["OPENAI_MODEL"]
-    reranker = CrossEncoder("cross-encoder/ms-marco-MiniLM-L6-v2")
     file_name = "data/gtfs_schedule_reference.md"
     with psycopg.connect(
         os.environ["DATABASE_URL"],
@@ -47,6 +46,7 @@ def main() -> None:
                             client, embedding_model, question, conn
                         )
                     else:
+                        reranker = CrossEncoder("cross-encoder/ms-marco-MiniLM-L6-v2")
                         context = reranked_retrieval(
                             client, embedding_model, reranker, question, conn
                         )
@@ -62,9 +62,10 @@ def dense_retrieval(
     embedding_model: str,
     question: str,
     conn: psycopg.Connection,
+    top_k: int = 3,
 ) -> list[tuple[Chunk, float]]:
     query_embedding = embeddings.embed_texts(client, embedding_model, [question])[0]
-    context_chunks = database.search_chunks(conn, query_embedding, 10)
+    context_chunks = database.search_chunks(conn, query_embedding, top_k)
     return context_chunks
 
 
@@ -78,7 +79,7 @@ def hybrid_retrieval(
     dense_context_chunks = dense_retrieval(client, embedding_model, question, conn)
     lexical_context_chunks = database.search_chunks_lexical(conn, question)
     ranked_context = retrieval.reciprocal_rank_fusion(
-        [dense_context_chunks, lexical_context_chunks], top_k
+        [dense_context_chunks, lexical_context_chunks], top_k=top_k
     )
     return ranked_context
 

@@ -5,7 +5,7 @@ from oepnv_knowledge_assistant.ingestion import Chunk
 
 def build_context(chunks: list[tuple[Chunk, float]]) -> str:
     result = ""
-    for quote_id, (chunk, _) in enumerate(chunks):
+    for quote_id, (chunk, _) in enumerate(chunks, start=1):
         result += f"[{quote_id}]\n"
         result += f"Source: {chunk.source}\n"
         result += f"Chunk ID: {chunk.id}\n\n"

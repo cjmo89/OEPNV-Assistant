@@ -9,8 +9,10 @@ def rerank_chunks(
     chunks: list[tuple[Chunk, float]],
     top_k: int = 3,
 ) -> list[tuple[Chunk, float]]:
+    if not chunks:
+        return []
     pairs = [(question, doc.text) for doc, _ in chunks]
     logits = model.predict(pairs)
     # reverse order so highest scoring chunks come first
-    top_chunks = [chunk for chunk, _ in [chunks[i] for i in logits.argsort()]][::-1]
-    return [(chunk, float(logit)) for chunk, logit in zip(top_chunks[:top_k], logits)]
+    indices = logits.argsort()[::-1][:top_k]
+    return [(chunks[i][0], float(logits[i])) for i in indices]
